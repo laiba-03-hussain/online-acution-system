@@ -1,0 +1,87 @@
+@model List<OnlineAuctionSystem.Models.Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<div class="item-detail-section">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-tags-fill"></i> Manage Categories
+    </h2>
+
+    <!-- Create New Category -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Create New Category</h5>
+            <form asp-action="CreateCategory" method="post">
+                <div class="input-group">
+                    <input type="text" name="categoryName" class="form-control" placeholder="Enter category name" required />
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Create
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Categories -->
+    <div class="table-responsive mb-4">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Category Name</th>
+                    <th>Item Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.CategoryName</td>
+                        <td>@category.Items.Count items</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Merge Categories -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Merge Categories</h5>
+            <form asp-action="MergeCategories" method="post">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label>Source Category (will be deleted)</label>
+                        <select name="sourceId" class="form-select" required>
+                            <option value="">-- Select Source --</option>
+                            @foreach (var category in Model)
+                            {
+                                <option value="@category.CategoryId">@category.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 text-center pt-4">
+                        <i class="bi bi-arrow-right" style="font-size: 2rem;"></i>
+                    </div>
+                    <div class="col-md-5">
+                        <label>Target Category</label>
+                        <select name="targetId" class="form-select" required>
+                            <option value="">-- Select Target --</option>
+                            @foreach (var category in Model)
+                            {
+                                <option value="@category.CategoryId">@category.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-warning mt-3">
+                    <i class="bi bi-shuffle"></i> Merge Categories
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>

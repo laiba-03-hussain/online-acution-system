@@ -1,0 +1,170 @@
+@model OnlineAuctionSystem.Models.ViewModels.ItemDetailsViewModel
+@{
+    ViewData["Title"] = Model.Item.ItemTitle;
+}
+
+<div class="row">
+    <!-- Item Image and Info -->
+    <div class="col-lg-6">
+        <div class="item-detail-section">
+            @if (!string.IsNullOrEmpty(Model.Item.ImagePath))
+            {
+                <img src="@Model.Item.ImagePath" class="img-fluid rounded mb-3" alt="@Model.Item.ItemTitle" style="width:100%; max-height:500px; object-fit:cover;" />
+            }
+            else
+            {
+                <div class="bg-light rounded p-5 text-center mb-3" style="height:400px;">
+                    <i class="bi bi-image text-muted" style="font-size: 6rem;"></i>
+                    <p class="text-muted mt-3">No image available</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Item.DocumentPath))
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <a href="@Model.Item.DocumentPath" download class="alert-link">
+                        Download Item Specification
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Item Details and Bidding -->
+    <div class="col-lg-6">
+        <div class="item-detail-section">
+            <h1 class="fw-bold mb-3">@Model.Item.ItemTitle</h1>
+            
+            <!-- Status Badge -->
+            @if (Model.IsAuctionActive)
+            {
+                <span class="badge badge-status-active mb-3">
+                    <i class="bi bi-circle-fill"></i> Active Auction
+                </span>
+            }
+            else
+            {
+                <span class="badge badge-status-inactive mb-3">
+                    <i class="bi bi-circle-fill"></i> Auction Ended
+                </span>
+            }
+
+            <!-- Category -->
+            <p class="text-muted mb-3">
+                <i class="bi bi-tag"></i> @Model.Item.Category?.CategoryName
+            </p>
+
+            <!-- Description -->
+            <h5 class="fw-bold mt-4">Description</h5>
+            <p class="text-muted">@Model.Item.ItemDescription</p>
+
+            <!-- Seller Info -->
+            <div class="mt-4 p-3 bg-light rounded">
+                <h6 class="fw-bold mb-2">Seller Information</h6>
+                <p class="mb-1">
+                    <i class="bi bi-person"></i>
+                    <a asp-controller="Ratings" asp-action="UserRating" asp-route-id="@Model.Item.SellerId" class="text-decoration-none">
+                        @Model.SellerName
+                    </a>
+                </p>
+                <p class="mb-0">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    Rating: @Model.SellerRating
+                </p>
+            </div>
+
+            <!-- Pricing -->
+            <div class="mt-4">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Starting Bid</small>
+                        <h5 class="text-muted">Rs. @Model.Item.MinimumBid.ToString("N2")</h5>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Current Highest Bid</small>
+                        <h3 class="text-primary mb-0">
+                            Rs. @((Model.CurrentHighestBid ?? Model.Item.MinimumBid).ToString("N2"))
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auction Timing -->
+            <div class="mt-4">
+                <p class="mb-1">
+                    <i class="bi bi-calendar"></i>
+                    <strong>Start:</strong> @Model.Item.BidStartDate.ToString("MMM dd, yyyy hh:mm tt")
+                </p>
+                <p class="mb-1">
+                    <i class="bi bi-calendar-x"></i>
+                    <strong>End:</strong> @Model.Item.BidEndDate.ToString("MMM dd, yyyy hh:mm tt")
+                </p>
+                <p class="mb-0">
+                    <i class="bi bi-arrow-up-circle"></i>
+                    <strong>Bid Increment:</strong> Rs. @Model.Item.BidIncrement.ToString("N2")
+                </p>
+            </div>
+
+            <!-- Bid Stats -->
+            <div class="mt-4 p-3 bg-light rounded">
+                <p class="mb-1">
+                    <strong>Total Bids:</strong> @Model.TotalBids
+                </p>
+                @if (Model.HighestBidderName != null)
+                {
+                    <p class=" mb-0">
+                        <strong>Leading Bidder:</strong> @Model.HighestBidderName
+                    </p>
+                }
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-4">
+                @if (Model.IsOwner)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Item.ItemId" class="btn btn-warning w-100 mb-2">
+                        <i class="bi bi-pencil"></i> Edit Item
+                    </a>
+                }
+                else if (Model.CanBid)
+                {
+                    <!-- Place Bid Form -->
+                    <form asp-controller="Bids" asp-action="PlaceBid" method="post" class="mb-3">
+                        <input type="hidden" name="itemId" value="@Model.Item.ItemId" />
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" name="bidAmount" class="form-control" 
+                                   placeholder="Enter your bid" 
+                                   step="0.01" 
+                                   min="@((Model.CurrentHighestBid ?? 0) + Model.Item.BidIncrement)"
+                                   required />
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-gavel"></i> Place Bid
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            Minimum bid: Rs. @(((Model.CurrentHighestBid ?? Model.Item.MinimumBid) + Model.Item.BidIncrement).ToString("N2"))
+                        </small>
+                    </form>
+                }
+                else if (!Model.IsAuctionActive)
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> This auction has ended
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> You cannot bid on your own item
+                    </div>
+                }
+
+                <a asp-action="BidHistory" asp-route-id="@Model.Item.ItemId" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-clock-history"></i> View Bid History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

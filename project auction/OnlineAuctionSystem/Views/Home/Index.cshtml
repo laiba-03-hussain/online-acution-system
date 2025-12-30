@@ -1,0 +1,134 @@
+﻿@model OnlineAuctionSystem.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Dashboard Header -->
+<div class="mb-4">
+    <h1 class="display-5 fw-bold mb-3">Welcome to the Auction System</h1>
+    <p class="lead text-muted">Discover amazing auctions and sell your items</p>
+</div>
+
+<!-- Search Section -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <form asp-action="Index" method="get">
+            <div class="input-group input-group-lg">
+                <input type="text" name="searchQuery" class="form-control search-box" 
+                       placeholder="Search for items..." value="@Model.SearchQuery" />
+                <button class="btn btn-primary px-4" type="submit">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="mb-5">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-grid-3x3-gap"></i> Browse by Category
+    </h2>
+    <div class="row g-4">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <a href="@Url.Action("Items", "Categories", new { id = category.CategoryId })" class="text-decoration-none">
+                    <div class="category-card">
+                        <h5>@category.CategoryName</h5>
+                        <span class="badge bg-white text-dark">@category.ItemCount Items</span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Featured/Search Results -->
+<div>
+    @if (!string.IsNullOrEmpty(Model.SearchQuery))
+    {
+        <h2 class="fw-bold mb-4">
+            <i class="bi bi-search"></i> Search Results for "@Model.SearchQuery"
+        </h2>
+    }
+    else
+    {
+        <h2 class="fw-bold mb-4">
+            <i class="bi bi-star"></i> Active Auctions
+        </h2>
+    }
+
+    @if (Model.FeaturedItems.Any())
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.FeaturedItems)
+            {
+                var highestBid = item.Bids.OrderByDescending(b => b.BidAmount).FirstOrDefault();
+                var currentPrice = highestBid?.BidAmount ?? item.MinimumBid;
+                var timeRemaining = item.BidEndDate - DateTime.Now;
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" class="card-img-top" alt="@item.ItemTitle" />
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">@item.ItemTitle</h5>
+                            <p class="card-text text-muted small">
+                                @(item.ItemDescription.Length > 60 ? item.ItemDescription.Substring(0, 60) + "..." : item.ItemDescription)
+                            </p>
+                            <div class="mb-2">
+                                <small class="text-muted">Current Bid</small>
+                                <h4 class="text-primary mb-0">Rs. @currentPrice.ToString("N2")</h4>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> 
+                                    @if (timeRemaining.TotalHours > 24)
+                                    {
+                                        <text>@((int)timeRemaining.TotalDays) days left</text>
+                                    }
+                                    else if (timeRemaining.TotalHours > 0)
+                                    {
+                                        <text>@((int)timeRemaining.TotalHours) hours left</text>
+                                    }
+                                    else
+                                    {
+                                        <text>@((int)timeRemaining.TotalMinutes) minutes left</text>
+                                    }
+                                </small>
+                            </div>
+                            <a asp-controller="Items" asp-action="Details" asp-route-id="@item.ItemId" 
+                               class="btn btn-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> 
+            @if (!string.IsNullOrEmpty(Model.SearchQuery))
+            {
+                <text>No items found matching your search.</text>
+            }
+            else
+            {
+                <text>No active auctions at the moment.</text>
+            }
+        </div>
+    }
+</div>
+

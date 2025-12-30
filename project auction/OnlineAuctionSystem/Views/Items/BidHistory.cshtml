@@ -1,0 +1,64 @@
+@model List<OnlineAuctionSystem.Models.Bid>
+@{
+    ViewData["Title"] = "Bid History - " + ViewBag.ItemTitle;
+}
+
+<div class="item-detail-section">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-clock-history"></i> Bid History for @ViewBag.ItemTitle
+    </h2>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive bid-history-table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Bidder</th>
+                        <th>Bid Amount</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int rank = 1;
+                    }
+                    @foreach (var bid in Model)
+                    {
+                        <tr class="@(rank == 1 ? "table-success" : "")">
+                            <td>
+                                @if (rank == 1)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-trophy-fill"></i> #@rank
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>#@rank</span>
+                                }
+                            </td>
+                            <td>@bid.User?.Name</td>
+                            <td class="fw-bold text-primary">Rs. @bid.BidAmount.ToString("N2")</td>
+                            <td>@bid.BidTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                        </tr>
+                        rank++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No bids placed yet
+        </div>
+    }
+
+    <div class="mt-4">
+        <a href="javascript:history.back()" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>

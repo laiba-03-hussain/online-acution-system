@@ -1,0 +1,70 @@
+@model List<OnlineAuctionSystem.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="item-detail-section">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-people-fill"></i> Manage Users
+    </h2>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>
+                            <span class="badge bg-warning">
+                                <i class="bi bi-star-fill"></i> @user.Rating
+                            </span>
+                        </td>
+                        <td>
+                            @if (user.IsBlocked)
+                            {
+                                <span class="badge bg-danger">Blocked</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsBlocked)
+                {
+                                <form asp-action="UnblockUser" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-unlock"></i> Unblock
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="BlockUser" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-lock"></i> Block
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
